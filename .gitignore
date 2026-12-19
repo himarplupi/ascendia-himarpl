@@ -9,8 +9,10 @@
 /coverage
 
 # database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
+db.sqlite
+db.sqlite-journal
+*.db
+*.db-journal
 
 # next.js
 /.next/

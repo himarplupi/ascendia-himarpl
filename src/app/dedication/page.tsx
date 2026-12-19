@@ -26,18 +26,18 @@ export default function DedicationPage() {
                 delay={1.6}
               />
             </h2>
-            <p className="mt-4 leading-6 tracking-tight md:w-[410px] md:text-lg lg:mt-6 lg:w-[682px]">
-              <FadeIn
-                amount={0.5}
-                to="right"
-                delay={3}
-                className="inline-block"
-              >
+            <FadeIn
+              amount={0.5}
+              to="right"
+              delay={3}
+              className="inline-block"
+            >
+              <p className="mt-4 leading-6 tracking-tight md:w-[410px] md:text-lg lg:mt-6 lg:w-[682px]">
                 Mahasiswa dapat mengajukan permohonan dengan melampirkan dokumen
                 pendukung. Program ini diharapkan membantu mahasiswa
                 menyelesaikan studi tanpa tekanan finansial yang berlebihan.
-              </FadeIn>
-            </p>
+              </p>
+            </FadeIn>
           </div>
         </div>
       </section>

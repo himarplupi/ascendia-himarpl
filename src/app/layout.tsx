@@ -97,7 +97,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <CSPostHogProvider>
         <body
           className={cn(

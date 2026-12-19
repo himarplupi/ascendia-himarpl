@@ -117,8 +117,8 @@ This repository contains several scripts and commands to perform various tasks. 
 <details>
   <summary>Commands for Maintenance Tasks and Tests</summary>
 
-- `npm run db:push` pushes database schema to CockroachDB.
-- `npm run db:studio` runs prisma studio for database management.
+- `npm run db:push` pushes database schema using Drizzle Kit.
+- `npm run db:studio` runs Drizzle Studio for database management.
 - `npm run lint` runs the linter for all files.
 - `npm run test` runs all tests locally
 

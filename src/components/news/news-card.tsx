@@ -15,7 +15,7 @@ export type RouterOutputs = inferRouterOutputs<AppRouter>;
 type News = RouterOutputs["post"]["newest"][0];
 
 const placeholderImage =
-  "https://cdn.jsdelivr.net/gh/himarplupi/assets-himarpl@main/images/no-image.jpg";
+  "https://raw.githubusercontent.com/himarplupi/assets-himarpl/main/images/no-image.jpg";
 
 const imageUrlSchema = z.string().url();
 

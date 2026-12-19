@@ -26,47 +26,23 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   paths.push(`${baseUrlAndPath}/about/be`);
   paths.push(`${baseUrlAndPath}/about/logo-philosophy`);
 
-  const departmentsBE = await db.department.findMany({
-    where: {
-      AND: [
-        {
-          type: "BE",
-        },
-        {
-          NOT: {
-            name: "pimpinan",
-          },
-        },
-      ],
-    },
+  const departmentsBE = await db.query.departments.findMany({
+    where: (d, { and, eq, ne }) =>
+      and(eq(d.type, "BE"), ne(d.name, "pimpinan")),
   });
 
-  if (departmentsBE) {
-    departmentsBE.forEach((department) => {
-      paths.push(`${baseUrlAndPath}/about/be/${department.acronym}`);
-    });
-  }
-
-  const departmentsDP = await db.department.findMany({
-    where: {
-      AND: [
-        {
-          type: "DP",
-        },
-        {
-          NOT: {
-            name: "pimpinan",
-          },
-        },
-      ],
-    },
+  departmentsBE.forEach((department) => {
+    paths.push(`${baseUrlAndPath}/about/be/${department.acronym}`);
   });
 
-  if (departmentsDP) {
-    departmentsDP.forEach((department) => {
-      paths.push(`${baseUrlAndPath}/about/dp/${department.acronym}`);
-    });
-  }
+  const departmentsDP = await db.query.departments.findMany({
+    where: (d, { and, eq, ne }) =>
+      and(eq(d.type, "DP"), ne(d.name, "pimpinan")),
+  });
+
+  departmentsDP.forEach((department) => {
+    paths.push(`${baseUrlAndPath}/about/dp/${department.acronym}`);
+  });
 
   const currentDate = new Date().toISOString();
 
