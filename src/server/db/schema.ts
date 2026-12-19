@@ -11,22 +11,23 @@ import {
 
 import { createId } from "@paralleldrive/cuid2";
 
-const datetime = customType<{
+const timestamp = customType<{
   data: Date;
   driverData: string | number;
 }>({
   dataType() {
-    return "datetime";
+    return "integer";
   },
-  toDriver(value: Date): string {
-    return value.toISOString();
+  toDriver(value: Date): number {
+    return Math.floor(value.getTime() / 1000);
   },
   fromDriver(value: string | number): Date {
     if (typeof value === "number") {
-      return new Date(value);
+      return new Date(value < 1e11 ? value * 1000 : value);
     }
     if (/^\d+$/.test(value)) {
-      return new Date(Number(value));
+      const num = Number(value);
+      return new Date(num < 1e11 ? num * 1000 : num);
     }
     if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)) {
       return new Date(`${value.replace(" ", "T")}Z`);
@@ -43,18 +44,18 @@ export const users = sqliteTable(
       .$defaultFn(() => createId()),
     name: text("name"),
     email: text("email"),
-    emailVerified: datetime("email_verified"),
+    emailVerified: timestamp("email_verified"),
     image: text("image"),
     username: text("username"),
     bio: text("bio"),
     role: text("role").notNull().default("member"),
-    lastLoginAt: datetime("last_login_at"),
-    createdAt: datetime("created_at")
+    lastLoginAt: timestamp("last_login_at"),
+    createdAt: timestamp("created_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: datetime("updated_at")
+      .default(sql`(CURRENT_TIMESTAMP)`),
+    updatedAt: timestamp("updated_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`)
+      .default(sql`(CURRENT_TIMESTAMP)`)
       .$onUpdate(() => new Date()),
   },
   (t) => [
@@ -73,12 +74,12 @@ export const periods = sqliteTable(
     name: text("name").notNull(),
     description: text("description"),
     year: integer("year").notNull(),
-    createdAt: datetime("created_at")
+    createdAt: timestamp("created_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: datetime("updated_at")
+      .default(sql`(CURRENT_TIMESTAMP)`),
+    updatedAt: timestamp("updated_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`)
+      .default(sql`(CURRENT_TIMESTAMP)`)
       .$onUpdate(() => new Date()),
   },
   (t) => [
@@ -98,12 +99,12 @@ export const departments = sqliteTable(
     image: text("image"),
     description: text("description"),
     type: text("type").notNull().default("BE"),
-    createdAt: datetime("created_at")
+    createdAt: timestamp("created_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: datetime("updated_at")
+      .default(sql`(CURRENT_TIMESTAMP)`),
+    updatedAt: timestamp("updated_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`)
+      .default(sql`(CURRENT_TIMESTAMP)`)
       .$onUpdate(() => new Date()),
     periodYear: integer("period_year")
       .notNull()
@@ -133,12 +134,12 @@ export const positions = sqliteTable("positions", {
     .primaryKey()
     .$defaultFn(() => createId()),
   name: text("name").notNull(),
-  createdAt: datetime("created_at")
+  createdAt: timestamp("created_at")
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: datetime("updated_at")
+    .default(sql`(CURRENT_TIMESTAMP)`),
+  updatedAt: timestamp("updated_at")
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`)
+    .default(sql`(CURRENT_TIMESTAMP)`)
     .$onUpdate(() => new Date()),
   departmentId: text("department_id").references(() => departments.id, {
     onDelete: "cascade",
@@ -154,12 +155,12 @@ export const postTags = sqliteTable(
       .$defaultFn(() => createId()),
     title: text("title").notNull(),
     slug: text("slug").notNull(),
-    createdAt: datetime("created_at")
+    createdAt: timestamp("created_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: datetime("updated_at")
+      .default(sql`(CURRENT_TIMESTAMP)`),
+    updatedAt: timestamp("updated_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`)
+      .default(sql`(CURRENT_TIMESTAMP)`)
       .$onUpdate(() => new Date()),
     parentId: text("parent_id"),
   },
@@ -193,14 +194,15 @@ export const posts = sqliteTable(
     content: text("content").notNull(),
     rawHtml: text("rawHtml").notNull(),
     image: text("image"),
-    createdAt: datetime("created_at")
+    createdAt: timestamp("created_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`),
-    updatedAt: datetime("updated_at")
+      .default(sql`(strftime('%s','now'))`),
+    updatedAt: timestamp("updated_at")
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP`)
+      .default(sql`(strftime('%s','now'))`)
       .$onUpdate(() => new Date()),
-    publishedAt: datetime("published_at"),
+    publishedAt: timestamp("published_at"),
+    link: text("link").notNull().default(""),
   },
   (t) => [uniqueIndex("posts_author_id_slug_key").on(t.authorId, t.slug)],
 );
@@ -267,11 +269,8 @@ export const sessions = sqliteTable(
     sessionToken: text("sessionToken").notNull(),
     userId: text("user_id")
       .notNull()
-      .references(() => users.id, {
-        onDelete: "cascade",
-        onUpdate: "cascade",
-      }),
-    expires: datetime("expires").notNull(),
+      .references(() => users.id),
+    expires: timestamp("expires").notNull(),
   },
   (t) => [uniqueIndex("sessions_sessionToken_key").on(t.sessionToken)],
 );
@@ -281,7 +280,7 @@ export const verificationTokens = sqliteTable(
   {
     identifier: text("identifier").notNull(),
     token: text("token").notNull(),
-    expires: datetime("expires").notNull(),
+    expires: timestamp("expires").notNull(),
   },
   (t) => [
     uniqueIndex("verification_tokens_token_key").on(t.token),
@@ -295,13 +294,13 @@ export const verificationTokens = sqliteTable(
 export const postsToPostTags = sqliteTable(
   "_PostToPostTag",
   {
-    postId: text("A")
+    postId: text("post_id")
       .notNull()
       .references(() => posts.id, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
-    tagId: text("B")
+    tagId: text("post_tag_id")
       .notNull()
       .references(() => postTags.id, {
         onDelete: "cascade",
@@ -317,13 +316,13 @@ export const postsToPostTags = sqliteTable(
 export const positionsToUsers = sqliteTable(
   "_PositionToUser",
   {
-    positionId: text("A")
+    positionId: text("position_id")
       .notNull()
       .references(() => positions.id, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
-    userId: text("B")
+    userId: text("user_id")
       .notNull()
       .references(() => users.id, {
         onDelete: "cascade",
@@ -339,13 +338,13 @@ export const positionsToUsers = sqliteTable(
 export const departmentsToUsers = sqliteTable(
   "_DepartmentToUser",
   {
-    departmentId: text("A")
+    departmentId: text("department_id")
       .notNull()
       .references(() => departments.id, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
-    userId: text("B")
+    userId: text("user_id")
       .notNull()
       .references(() => users.id, {
         onDelete: "cascade",
@@ -361,13 +360,13 @@ export const departmentsToUsers = sqliteTable(
 export const periodsToUsers = sqliteTable(
   "_PeriodToUser",
   {
-    periodId: text("A")
+    periodId: text("period_id")
       .notNull()
       .references(() => periods.id, {
         onDelete: "cascade",
         onUpdate: "cascade",
       }),
-    userId: text("B")
+    userId: text("user_id")
       .notNull()
       .references(() => users.id, {
         onDelete: "cascade",

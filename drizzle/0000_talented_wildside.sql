@@ -22,67 +22,67 @@ CREATE TABLE `departments` (
 	`image` text,
 	`description` text,
 	`type` text DEFAULT 'BE' NOT NULL,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`created_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+	`updated_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
 	`period_year` integer NOT NULL,
 	FOREIGN KEY (`period_year`) REFERENCES `periods`(`year`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `departments_type_acronym_key` ON `departments` (`type`,`acronym`);--> statement-breakpoint
 CREATE TABLE `_DepartmentToUser` (
-	`A` text NOT NULL,
-	`B` text NOT NULL,
-	FOREIGN KEY (`A`) REFERENCES `departments`(`id`) ON UPDATE cascade ON DELETE cascade,
-	FOREIGN KEY (`B`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
+	`department_id` text NOT NULL,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON UPDATE cascade ON DELETE cascade,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `_DepartmentToUser_AB_unique` ON `_DepartmentToUser` (`A`,`B`);--> statement-breakpoint
-CREATE INDEX `_DepartmentToUser_B_index` ON `_DepartmentToUser` (`B`);--> statement-breakpoint
+CREATE UNIQUE INDEX `_DepartmentToUser_AB_unique` ON `_DepartmentToUser` (`department_id`,`user_id`);--> statement-breakpoint
+CREATE INDEX `_DepartmentToUser_B_index` ON `_DepartmentToUser` (`user_id`);--> statement-breakpoint
 CREATE TABLE `periods` (
 	`id` text PRIMARY KEY NOT NULL,
 	`logo` text NOT NULL,
 	`name` text NOT NULL,
 	`description` text,
 	`year` integer NOT NULL,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL
+	`created_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+	`updated_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `periods_name_key` ON `periods` (`name`);--> statement-breakpoint
 CREATE UNIQUE INDEX `periods_year_key` ON `periods` (`year`);--> statement-breakpoint
 CREATE TABLE `_PeriodToUser` (
-	`A` text NOT NULL,
-	`B` text NOT NULL,
-	FOREIGN KEY (`A`) REFERENCES `periods`(`id`) ON UPDATE cascade ON DELETE cascade,
-	FOREIGN KEY (`B`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
+	`period_id` text NOT NULL,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`period_id`) REFERENCES `periods`(`id`) ON UPDATE cascade ON DELETE cascade,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `_PeriodToUser_AB_unique` ON `_PeriodToUser` (`A`,`B`);--> statement-breakpoint
-CREATE INDEX `_PeriodToUser_B_index` ON `_PeriodToUser` (`B`);--> statement-breakpoint
+CREATE UNIQUE INDEX `_PeriodToUser_AB_unique` ON `_PeriodToUser` (`period_id`,`user_id`);--> statement-breakpoint
+CREATE INDEX `_PeriodToUser_B_index` ON `_PeriodToUser` (`user_id`);--> statement-breakpoint
 CREATE TABLE `positions` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`created_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+	`updated_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
 	`department_id` text,
 	FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `_PositionToUser` (
-	`A` text NOT NULL,
-	`B` text NOT NULL,
-	FOREIGN KEY (`A`) REFERENCES `positions`(`id`) ON UPDATE cascade ON DELETE cascade,
-	FOREIGN KEY (`B`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
+	`position_id` text NOT NULL,
+	`user_id` text NOT NULL,
+	FOREIGN KEY (`position_id`) REFERENCES `positions`(`id`) ON UPDATE cascade ON DELETE cascade,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `_PositionToUser_AB_unique` ON `_PositionToUser` (`A`,`B`);--> statement-breakpoint
-CREATE INDEX `_PositionToUser_B_index` ON `_PositionToUser` (`B`);--> statement-breakpoint
+CREATE UNIQUE INDEX `_PositionToUser_AB_unique` ON `_PositionToUser` (`position_id`,`user_id`);--> statement-breakpoint
+CREATE INDEX `_PositionToUser_B_index` ON `_PositionToUser` (`user_id`);--> statement-breakpoint
 CREATE TABLE `post_tags` (
 	`id` text PRIMARY KEY NOT NULL,
 	`title` text NOT NULL,
 	`slug` text NOT NULL,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`created_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+	`updated_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
 	`parent_id` text,
 	FOREIGN KEY (`parent_id`) REFERENCES `post_tags`(`id`) ON UPDATE cascade ON DELETE cascade
 );
@@ -98,22 +98,23 @@ CREATE TABLE `posts` (
 	`content` text NOT NULL,
 	`rawHtml` text NOT NULL,
 	`image` text,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`published_at` datetime,
+	`created_at` integer DEFAULT (strftime('%s','now')) NOT NULL,
+	`updated_at` integer DEFAULT (strftime('%s','now')) NOT NULL,
+	`published_at` integer,
+	`link` text DEFAULT '' NOT NULL,
 	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `posts_author_id_slug_key` ON `posts` (`author_id`,`slug`);--> statement-breakpoint
 CREATE TABLE `_PostToPostTag` (
-	`A` text NOT NULL,
-	`B` text NOT NULL,
-	FOREIGN KEY (`A`) REFERENCES `posts`(`id`) ON UPDATE cascade ON DELETE cascade,
-	FOREIGN KEY (`B`) REFERENCES `post_tags`(`id`) ON UPDATE cascade ON DELETE cascade
+	`post_id` text NOT NULL,
+	`post_tag_id` text NOT NULL,
+	FOREIGN KEY (`post_id`) REFERENCES `posts`(`id`) ON UPDATE cascade ON DELETE cascade,
+	FOREIGN KEY (`post_tag_id`) REFERENCES `post_tags`(`id`) ON UPDATE cascade ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `_PostToPostTag_AB_unique` ON `_PostToPostTag` (`A`,`B`);--> statement-breakpoint
-CREATE INDEX `_PostToPostTag_B_index` ON `_PostToPostTag` (`B`);--> statement-breakpoint
+CREATE UNIQUE INDEX `_PostToPostTag_AB_unique` ON `_PostToPostTag` (`post_id`,`post_tag_id`);--> statement-breakpoint
+CREATE INDEX `_PostToPostTag_B_index` ON `_PostToPostTag` (`post_tag_id`);--> statement-breakpoint
 CREATE TABLE `programs` (
 	`id` text PRIMARY KEY NOT NULL,
 	`content` text NOT NULL,
@@ -125,8 +126,8 @@ CREATE TABLE `sessions` (
 	`id` text PRIMARY KEY NOT NULL,
 	`sessionToken` text NOT NULL,
 	`user_id` text NOT NULL,
-	`expires` datetime NOT NULL,
-	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE cascade ON DELETE cascade
+	`expires` integer NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `sessions_sessionToken_key` ON `sessions` (`sessionToken`);--> statement-breakpoint
@@ -143,14 +144,14 @@ CREATE TABLE `users` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text,
 	`email` text,
-	`email_verified` datetime,
+	`email_verified` integer,
 	`image` text,
 	`username` text,
 	`bio` text,
 	`role` text DEFAULT 'member' NOT NULL,
-	`last_login_at` datetime,
-	`created_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-	`updated_at` datetime DEFAULT CURRENT_TIMESTAMP NOT NULL
+	`last_login_at` integer,
+	`created_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL,
+	`updated_at` integer DEFAULT (CURRENT_TIMESTAMP) NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `users_email_key` ON `users` (`email`);--> statement-breakpoint
@@ -158,7 +159,7 @@ CREATE UNIQUE INDEX `users_username_key` ON `users` (`username`);--> statement-b
 CREATE TABLE `verification_tokens` (
 	`identifier` text NOT NULL,
 	`token` text NOT NULL,
-	`expires` datetime NOT NULL
+	`expires` integer NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `verification_tokens_token_key` ON `verification_tokens` (`token`);--> statement-breakpoint

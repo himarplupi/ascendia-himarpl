@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d38f0745-1c85-47b2-9cb7-9fc392819890",
+  "id": "1ebce4a2-e306-4dfc-baf8-b3431fc62c9d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "accounts": {
@@ -169,19 +169,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "period_year": {
           "name": "period_year",
@@ -223,15 +223,15 @@
     "_DepartmentToUser": {
       "name": "_DepartmentToUser",
       "columns": {
-        "A": {
-          "name": "A",
+        "department_id": {
+          "name": "department_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "B": {
-          "name": "B",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -242,26 +242,26 @@
         "_DepartmentToUser_AB_unique": {
           "name": "_DepartmentToUser_AB_unique",
           "columns": [
-            "A",
-            "B"
+            "department_id",
+            "user_id"
           ],
           "isUnique": true
         },
         "_DepartmentToUser_B_index": {
           "name": "_DepartmentToUser_B_index",
           "columns": [
-            "B"
+            "user_id"
           ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "_DepartmentToUser_A_departments_id_fk": {
-          "name": "_DepartmentToUser_A_departments_id_fk",
+        "_DepartmentToUser_department_id_departments_id_fk": {
+          "name": "_DepartmentToUser_department_id_departments_id_fk",
           "tableFrom": "_DepartmentToUser",
           "tableTo": "departments",
           "columnsFrom": [
-            "A"
+            "department_id"
           ],
           "columnsTo": [
             "id"
@@ -269,12 +269,12 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "_DepartmentToUser_B_users_id_fk": {
-          "name": "_DepartmentToUser_B_users_id_fk",
+        "_DepartmentToUser_user_id_users_id_fk": {
+          "name": "_DepartmentToUser_user_id_users_id_fk",
           "tableFrom": "_DepartmentToUser",
           "tableTo": "users",
           "columnsFrom": [
-            "B"
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -327,19 +327,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         }
       },
       "indexes": {
@@ -366,15 +366,15 @@
     "_PeriodToUser": {
       "name": "_PeriodToUser",
       "columns": {
-        "A": {
-          "name": "A",
+        "period_id": {
+          "name": "period_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "B": {
-          "name": "B",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -385,26 +385,26 @@
         "_PeriodToUser_AB_unique": {
           "name": "_PeriodToUser_AB_unique",
           "columns": [
-            "A",
-            "B"
+            "period_id",
+            "user_id"
           ],
           "isUnique": true
         },
         "_PeriodToUser_B_index": {
           "name": "_PeriodToUser_B_index",
           "columns": [
-            "B"
+            "user_id"
           ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "_PeriodToUser_A_periods_id_fk": {
-          "name": "_PeriodToUser_A_periods_id_fk",
+        "_PeriodToUser_period_id_periods_id_fk": {
+          "name": "_PeriodToUser_period_id_periods_id_fk",
           "tableFrom": "_PeriodToUser",
           "tableTo": "periods",
           "columnsFrom": [
-            "A"
+            "period_id"
           ],
           "columnsTo": [
             "id"
@@ -412,12 +412,12 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "_PeriodToUser_B_users_id_fk": {
-          "name": "_PeriodToUser_B_users_id_fk",
+        "_PeriodToUser_user_id_users_id_fk": {
+          "name": "_PeriodToUser_user_id_users_id_fk",
           "tableFrom": "_PeriodToUser",
           "tableTo": "users",
           "columnsFrom": [
-            "B"
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -449,19 +449,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "department_id": {
           "name": "department_id",
@@ -494,15 +494,15 @@
     "_PositionToUser": {
       "name": "_PositionToUser",
       "columns": {
-        "A": {
-          "name": "A",
+        "position_id": {
+          "name": "position_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "B": {
-          "name": "B",
+        "user_id": {
+          "name": "user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -513,26 +513,26 @@
         "_PositionToUser_AB_unique": {
           "name": "_PositionToUser_AB_unique",
           "columns": [
-            "A",
-            "B"
+            "position_id",
+            "user_id"
           ],
           "isUnique": true
         },
         "_PositionToUser_B_index": {
           "name": "_PositionToUser_B_index",
           "columns": [
-            "B"
+            "user_id"
           ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "_PositionToUser_A_positions_id_fk": {
-          "name": "_PositionToUser_A_positions_id_fk",
+        "_PositionToUser_position_id_positions_id_fk": {
+          "name": "_PositionToUser_position_id_positions_id_fk",
           "tableFrom": "_PositionToUser",
           "tableTo": "positions",
           "columnsFrom": [
-            "A"
+            "position_id"
           ],
           "columnsTo": [
             "id"
@@ -540,12 +540,12 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "_PositionToUser_B_users_id_fk": {
-          "name": "_PositionToUser_B_users_id_fk",
+        "_PositionToUser_user_id_users_id_fk": {
+          "name": "_PositionToUser_user_id_users_id_fk",
           "tableFrom": "_PositionToUser",
           "tableTo": "users",
           "columnsFrom": [
-            "B"
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -584,19 +584,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "parent_id": {
           "name": "parent_id",
@@ -702,26 +702,34 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(strftime('%s','now'))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(strftime('%s','now'))"
         },
         "published_at": {
           "name": "published_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
         }
       },
       "indexes": {
@@ -756,15 +764,15 @@
     "_PostToPostTag": {
       "name": "_PostToPostTag",
       "columns": {
-        "A": {
-          "name": "A",
+        "post_id": {
+          "name": "post_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "B": {
-          "name": "B",
+        "post_tag_id": {
+          "name": "post_tag_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -775,26 +783,26 @@
         "_PostToPostTag_AB_unique": {
           "name": "_PostToPostTag_AB_unique",
           "columns": [
-            "A",
-            "B"
+            "post_id",
+            "post_tag_id"
           ],
           "isUnique": true
         },
         "_PostToPostTag_B_index": {
           "name": "_PostToPostTag_B_index",
           "columns": [
-            "B"
+            "post_tag_id"
           ],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "_PostToPostTag_A_posts_id_fk": {
-          "name": "_PostToPostTag_A_posts_id_fk",
+        "_PostToPostTag_post_id_posts_id_fk": {
+          "name": "_PostToPostTag_post_id_posts_id_fk",
           "tableFrom": "_PostToPostTag",
           "tableTo": "posts",
           "columnsFrom": [
-            "A"
+            "post_id"
           ],
           "columnsTo": [
             "id"
@@ -802,12 +810,12 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "_PostToPostTag_B_post_tags_id_fk": {
-          "name": "_PostToPostTag_B_post_tags_id_fk",
+        "_PostToPostTag_post_tag_id_post_tags_id_fk": {
+          "name": "_PostToPostTag_post_tag_id_post_tags_id_fk",
           "tableFrom": "_PostToPostTag",
           "tableTo": "post_tags",
           "columnsFrom": [
-            "B"
+            "post_tag_id"
           ],
           "columnsTo": [
             "id"
@@ -891,7 +899,7 @@
         },
         "expires": {
           "name": "expires",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -917,8 +925,8 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1013,7 +1021,7 @@
         },
         "email_verified": {
           "name": "email_verified",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1049,26 +1057,26 @@
         },
         "last_login_at": {
           "name": "last_login_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
+          "default": "(CURRENT_TIMESTAMP)"
         }
       },
       "indexes": {
@@ -1111,7 +1119,7 @@
         },
         "expires": {
           "name": "expires",
-          "type": "datetime",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
