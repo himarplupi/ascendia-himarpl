@@ -1,14 +1,39 @@
-import { sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  like,
+  sql,
+} from "drizzle-orm";
 
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { postsToPostTags, postTags } from "@/server/db/schema";
+import {
+  posts,
+  postsToPostTags,
+  postTags,
+  users,
+} from "@/server/db/schema";
 
 export const postRouter = createTRPCRouter({
   newest: publicProcedure.query(async ({ ctx }) => {
-    const rows = await ctx.db.query.posts.findMany({
-      where: (p, { and, eq, exists, isNotNull, like }) =>
+    const postRows = await ctx.db
+      .select({
+        post: posts,
+        author: {
+          id: users.id,
+          username: users.username,
+          image: users.image,
+          name: users.name,
+        },
+      })
+      .from(posts)
+      .innerJoin(users, eq(posts.authorId, users.id))
+      .where(
         and(
-          isNotNull(p.publishedAt),
+          isNotNull(posts.publishedAt),
           exists(
             ctx.db
               .select({ one: sql`1` })
@@ -16,42 +41,48 @@ export const postRouter = createTRPCRouter({
               .innerJoin(postTags, eq(postsToPostTags.tagId, postTags.id))
               .where(
                 and(
-                  eq(postsToPostTags.postId, p.id),
+                  eq(postsToPostTags.postId, posts.id),
                   like(postTags.title, "%berita%"),
                 ),
               ),
           ),
         ),
-      orderBy: (p, { desc }) => [desc(p.publishedAt)],
-      limit: 5,
-      with: {
-        author: {
-          columns: {
-            id: true,
-            username: true,
-            image: true,
-            name: true,
-          },
-        },
-        postsToPostTags: {
-          with: {
-            tag: {
-              columns: {
-                id: true,
-                title: true,
-                slug: true,
+      )
+      .orderBy(desc(posts.publishedAt))
+      .limit(5);
+
+    const postIds = postRows.map((r) => r.post.id);
+
+    const tagRows =
+      postIds.length > 0
+        ? await ctx.db
+            .select({
+              postId: postsToPostTags.postId,
+              tag: {
+                id: postTags.id,
+                title: postTags.title,
+                slug: postTags.slug,
               },
-            },
-          },
-        },
-      },
-    });
+            })
+            .from(postsToPostTags)
+            .innerJoin(postTags, eq(postsToPostTags.tagId, postTags.id))
+            .where(inArray(postsToPostTags.postId, postIds))
+        : [];
 
-    const res = rows.map(({ postsToPostTags: postTagLinks, ...post }) => ({
+    const tagsByPostId = new Map<
+      string,
+      Array<{ id: string; title: string; slug: string }>
+    >();
+    for (const row of tagRows) {
+      const list = tagsByPostId.get(row.postId) ?? [];
+      list.push(row.tag);
+      tagsByPostId.set(row.postId, list);
+    }
+
+    return postRows.map(({ post, author }) => ({
       ...post,
-      tags: postTagLinks.map((pt) => pt.tag),
+      author,
+      tags: tagsByPostId.get(post.id) ?? [],
     }));
-
-    return res;
   }),
 });

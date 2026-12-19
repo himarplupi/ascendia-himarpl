@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
+import { and, eq, ne } from "drizzle-orm";
 
 import { env } from "@/env";
 import { db } from "@/server/db";
+import { departments } from "@/server/db/schema";
 
 // This is the combination of the Application Base URL and Base PATH
 const baseUrlAndPath = `${env.BASE_URL}`;
@@ -26,19 +28,19 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   paths.push(`${baseUrlAndPath}/about/be`);
   paths.push(`${baseUrlAndPath}/about/logo-philosophy`);
 
-  const departmentsBE = await db.query.departments.findMany({
-    where: (d, { and, eq, ne }) =>
-      and(eq(d.type, "BE"), ne(d.name, "pimpinan")),
-  });
+  const departmentsBE = await db
+    .select()
+    .from(departments)
+    .where(and(eq(departments.type, "BE"), ne(departments.name, "pimpinan")));
 
   departmentsBE.forEach((department) => {
     paths.push(`${baseUrlAndPath}/about/be/${department.acronym}`);
   });
 
-  const departmentsDP = await db.query.departments.findMany({
-    where: (d, { and, eq, ne }) =>
-      and(eq(d.type, "DP"), ne(d.name, "pimpinan")),
-  });
+  const departmentsDP = await db
+    .select()
+    .from(departments)
+    .where(and(eq(departments.type, "DP"), ne(departments.name, "pimpinan")));
 
   departmentsDP.forEach((department) => {
     paths.push(`${baseUrlAndPath}/about/dp/${department.acronym}`);
